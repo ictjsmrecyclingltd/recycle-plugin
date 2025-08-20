@@ -1,6 +1,1 @@
-#brand_thumbnail_preview img,
-#seller_thumbnail_preview img {
-    max-width: 150px;
-    height: auto;
-    margin-top: 5px;
-}
+.rm-frontend { max-width: 900px; margin: 20px auto; padding: 10px; }
