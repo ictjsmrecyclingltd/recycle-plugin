@@ -1,1 +1,6 @@
-.rm-frontend { max-width: 900px; margin: 20px auto; padding: 10px; }
+.rm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rm-card{background:#fff;border:1px solid #ccd0d4;border-radius:12px;padding:16px}
+.rm-item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rm-form-inline{display:flex;gap:8px;margin-bottom:16px}
+.rm-list{list-style:disc;padding-left:20px}
+.rm-pagination a, .rm-pagination span{padding:4px 8px;border:1px solid #ddd;margin-right:4px;text-decoration:none}
