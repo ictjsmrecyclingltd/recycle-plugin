@@ -6,11 +6,11 @@ class RM_Company_Admin {
         $model = new RM_Company_Model();
         $action = $_GET['action'] ?? 'list';
         if ($action==='new' || ($action==='edit' && isset($_GET['id']))){
-            require RM_PATH . 'admin/partials/company-form.php';
+            require plugin_dir_path(__FILE__) . 'partials/company-form.php';
         } elseif ($action==='view' && isset($_GET['id'])){
-            require RM_PATH . 'admin/partials/company-view.php';
+            require plugin_dir_path(__FILE__) . 'partials/company-view.php';
         } else {
-            require RM_PATH . 'admin/partials/company-list.php';
+            require plugin_dir_path(__FILE__) . 'partials/company-list.php';
         }
     }
 }

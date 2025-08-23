@@ -6,11 +6,11 @@ class RM_Disposal_Admin {
         $model = new RM_Disposal_Model();
         $action = $_GET['action'] ?? 'list';
         if ($action==='new' || ($action==='edit' && isset($_GET['id']))){
-            require RM_PATH . 'admin/partials/disposal-form.php';
+            require plugin_dir_path(__FILE__) . 'partials/disposal-form.php';
         } elseif ($action==='view' && isset($_GET['id'])){
-            require RM_PATH . 'admin/partials/disposal-view.php';
+            require plugin_dir_path(__FILE__) . 'partials/disposal-view.php';
         } else {
-            require RM_PATH . 'admin/partials/disposal-list.php';
+            require plugin_dir_path(__FILE__) . 'partials/disposal-list.php';
         }
     }
 }

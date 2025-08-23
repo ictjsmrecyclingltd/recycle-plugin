@@ -15,9 +15,9 @@ add_filter('template_include', function($template){
     $company = get_query_var('rm_company');
     $disposal = get_query_var('rm_disposal');
     if ($company && !$disposal){
-        return RM_PATH . 'templates/disposal-archive.php';
+        return plugin_dir_path(__FILE__) . 'templates/disposal-archive.php';
     } elseif ($company && $disposal){
-        return RM_PATH . 'templates/disposal-single.php';
+        return plugin_dir_path(__FILE__) . 'templates/disposal-single.php';
     }
     return $template;
 });

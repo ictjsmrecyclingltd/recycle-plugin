@@ -6,11 +6,11 @@ class RM_Metal_Admin {
         $model = new RM_Metal_Model();
         $action = $_GET['action'] ?? 'list';
         if ($action==='new' || ($action==='edit' && isset($_GET['id']))){
-            require RM_PATH . 'admin/partials/metal-form.php';
+            require plugin_dir_path(__FILE__) . 'partials/metal-form.php';
         } elseif ($action==='view' && isset($_GET['id'])){
-            require RM_PATH . 'admin/partials/metal-view.php';
+            require plugin_dir_path(__FILE__) . 'partials/metal-view.php';
         } else {
-            require RM_PATH . 'admin/partials/metal-list.php';
+            require plugin_dir_path(__FILE__) . 'partials/metal-list.php';
         }
     }
 }
