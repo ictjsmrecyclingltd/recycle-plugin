@@ -1,9 +1,8 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) { exit; }
+if (!defined('ABSPATH')) { exit; }
 
 class RM_Deactivator {
-    public static function deactivate(){
-        // Flush rewrites only
+    public static function deactivate() {
         flush_rewrite_rules();
     }
 }

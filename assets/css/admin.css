@@ -1,6 +1,6 @@
-.rm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.rm-card{background:#fff;border:1px solid #ccd0d4;border-radius:12px;padding:16px}
-.rm-item-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
-.rm-form-inline{display:flex;gap:8px;margin-bottom:16px}
-.rm-list{list-style:disc;padding-left:20px}
-.rm-pagination a, .rm-pagination span{padding:4px 8px;border:1px solid #ddd;margin-right:4px;text-decoration:none}
+.rm-form .card { border: 1px solid #e5e7eb; border-radius: 12px; }
+.rm-form .card h2 { margin-top: 0; font-size: 1.2rem; }
+.rm-public .rm-table { width: 100%; border-collapse: collapse; }
+.rm-public .rm-table th, .rm-public .rm-table td { border: 1px solid #ddd; padding: 8px; }
+.rm-pagination a { padding: 6px 10px; border: 1px solid #ddd; margin-right: 4px; text-decoration: none; }
+.rm-pagination a.current { font-weight: bold; }

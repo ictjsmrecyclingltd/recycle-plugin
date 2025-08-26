@@ -1,0 +1,130 @@
+<?php
+if (!defined('ABSPATH')) { exit; }
+
+class RM_Install {
+
+    public static function check_requirements() {
+        global $wp_version;
+        if (version_compare(PHP_VERSION, '7.4', '<')) {
+            return new WP_Error('php_version', __('Recycle Manager requires PHP 7.4 or higher.', 'recycle-manager'));
+        }
+        if (version_compare($wp_version, '5.0', '<')) {
+            return new WP_Error('wp_version', __('Recycle Manager requires WordPress 5.0 or higher.', 'recycle-manager'));
+        }
+        return true;
+    }
+
+    public static function install_db() {
+        global $wpdb;
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        $charset_collate = $wpdb->get_charset_collate();
+
+        $companies = RM_Helpers::table('companies');
+        $metals    = RM_Helpers::table('metal_compositions');
+        $recycles  = RM_Helpers::table('recycles');
+        $items     = RM_Helpers::table('recycle_items');
+
+        // Companies
+        $sql1 = "CREATE TABLE $companies (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(255) NOT NULL,
+            description TEXT NULL,
+            uniqid VARCHAR(255) NULL,
+            address TEXT NULL,
+            url VARCHAR(255) NULL,
+            email VARCHAR(255) NULL,
+            phone VARCHAR(255) NULL,
+            thumbnail VARCHAR(255) NULL,
+            slug VARCHAR(255) NOT NULL,
+            contact_person VARCHAR(255) NULL,
+            contact_designation VARCHAR(255) NULL,
+            contact_email VARCHAR(255) NULL,
+            contact_phone VARCHAR(255) NULL,
+            create_id BIGINT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            UNIQUE KEY uniq_company_slug (slug),
+            UNIQUE KEY uniq_company_uniqid (uniqid),
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+
+        // Metal compositions
+        $sql2 = "CREATE TABLE $metals (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(255) NOT NULL,
+            description TEXT NULL,
+            lot_number VARCHAR(255) NULL,
+            company_id BIGINT UNSIGNED NOT NULL,
+            weight_kg DECIMAL(12,3) DEFAULT 0,
+            slug VARCHAR(255) NOT NULL,
+            create_id BIGINT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            UNIQUE KEY uniq_metal_slug (slug),
+            UNIQUE KEY uniq_metal_lot (lot_number),
+            KEY idx_metal_company (company_id),
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+
+        // Recycles (Disposals)
+        $sql3 = "CREATE TABLE $recycles (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            recycle_date DATE NOT NULL,
+            company_id BIGINT UNSIGNED NOT NULL,
+            metal_composition_id BIGINT UNSIGNED NOT NULL,
+            slug VARCHAR(255) NOT NULL,
+            create_id BIGINT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            UNIQUE KEY uniq_recycle_slug (slug),
+            KEY idx_recycle_company (company_id),
+            KEY idx_recycle_metal (metal_composition_id),
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+
+        // Recycle items (Disposal Items)
+        $sql4 = "CREATE TABLE $items (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            recycle_id BIGINT UNSIGNED NOT NULL,
+            description TEXT NULL,
+            quantity INT NOT NULL DEFAULT 0,
+            weight_kg DECIMAL(12,3) NOT NULL DEFAULT 0,
+            remark TEXT NULL,
+            slug VARCHAR(255) NOT NULL,
+            create_id BIGINT UNSIGNED NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            UNIQUE KEY uniq_item_slug (slug),
+            KEY idx_item_recycle (recycle_id),
+            PRIMARY KEY (id)
+        ) $charset_collate;";
+
+        dbDelta($sql1);
+        dbDelta($sql2);
+        dbDelta($sql3);
+        dbDelta($sql4);
+
+        add_option('rm_db_version', RM_VERSION);
+    }
+
+    public static function maybe_update() {
+        $installed = get_option('rm_db_version');
+        if ($installed !== RM_VERSION) {
+            self::install_db();
+            update_option('rm_db_version', RM_VERSION);
+        }
+    }
+
+    public static function rewrite_rules() {
+        // /recycles/{company-slug}
+        add_rewrite_rule('^recycles/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]', 'top');
+        // /recycles/{company-slug}/{recycle-slug}
+        add_rewrite_rule('^recycles/([^/]+)/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]&rm_recycle_slug=$matches[2]', 'top');
+        add_rewrite_tag('%rm_company_slug%', '([^&]+)');
+        add_rewrite_tag('%rm_recycle_slug%', '([^&]+)');
+    }
+}
+
+add_action('plugins_loaded', ['RM_Install', 'maybe_update']);
+add_action('init', ['RM_Install', 'rewrite_rules']);
