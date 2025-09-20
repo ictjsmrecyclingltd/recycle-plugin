@@ -21,7 +21,7 @@ class RM_Install {
         $charset_collate = $wpdb->get_charset_collate();
 
         $companies = RM_Helpers::table('companies');
-        $metals    = RM_Helpers::table('metal_compositions');
+        $ewastes    = RM_Helpers::table('ewastes');
         $recycles  = RM_Helpers::table('recycles');
         $items     = RM_Helpers::table('recycle_items');
 
@@ -49,8 +49,8 @@ class RM_Install {
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // Metal compositions
-        $sql2 = "CREATE TABLE $metals (
+        // EWaste compositions
+        $sql2 = "CREATE TABLE $ewastes (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             name VARCHAR(255) NOT NULL,
             description TEXT NULL,
@@ -61,9 +61,9 @@ class RM_Install {
             create_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
-            UNIQUE KEY uniq_metal_slug (slug),
-            UNIQUE KEY uniq_metal_lot (lot_number),
-            KEY idx_metal_company (company_id),
+            UNIQUE KEY uniq_ewaste_slug (slug),
+            UNIQUE KEY uniq_ewaste_lot (lot_number),
+            KEY idx_ewaste_company (company_id),
             PRIMARY KEY (id)
         ) $charset_collate;";
 
@@ -72,14 +72,14 @@ class RM_Install {
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             recycle_date DATE NOT NULL,
             company_id BIGINT UNSIGNED NOT NULL,
-            metal_composition_id BIGINT UNSIGNED NOT NULL,
+            ewaste_composition_id BIGINT UNSIGNED NOT NULL,
             slug VARCHAR(255) NOT NULL,
             create_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             UNIQUE KEY uniq_recycle_slug (slug),
             KEY idx_recycle_company (company_id),
-            KEY idx_recycle_metal (metal_composition_id),
+            KEY idx_recycle_ewaste (ewaste_composition_id),
             PRIMARY KEY (id)
         ) $charset_collate;";
 

@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) { exit; }
 global $wpdb;
 $recycles = RM_Helpers::table('recycles');
 $companies = RM_Helpers::table('companies');
-$metals = RM_Helpers::table('metal_compositions');
+$ewastes = RM_Helpers::table('ewastes');
 $items = RM_Helpers::table('recycle_items');
 
 $id = isset($_GET['id']) ? absint($_GET['id']) : 0;
@@ -14,15 +14,15 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_save')) {
     $recycle_date = sanitize_text_field($_POST['recycle_date'] ?? '');
     $company_id = absint($_POST['company_id'] ?? 0);
-    $metal_id = absint($_POST['metal_composition_id'] ?? 0);
+    $ewaste_id = absint($_POST['ewaste_composition_id'] ?? 0);
     if (!$recycle_date) $errors[] = __('Recycle date is required.', 'recycle-manager');
     if (!$company_id) $errors[] = __('Company is required.', 'recycle-manager');
-    if (!$metal_id) $errors[] = __('Metal Composition is required.', 'recycle-manager');
+    if (!$ewaste_id) $errors[] = __('E Waste is required.', 'recycle-manager');
 
     $data = [
         'recycle_date' => $recycle_date,
         'company_id' => $company_id,
-        'metal_composition_id' => $metal_id,
+        'ewaste_composition_id' => $ewaste_id,
         'slug' => sanitize_title($_POST['slug'] ?? ''),
         'updated_at' => RM_Helpers::now(),
     ];
@@ -80,12 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_sav
 
 // selects
 $company_rows = $wpdb->get_results("SELECT id, name FROM $companies ORDER BY name ASC");
-$metal_rows   = $wpdb->get_results("SELECT m.id, m.name, m.lot_number, c.name AS company_name FROM $metals m LEFT JOIN $companies c ON m.company_id=c.id ORDER BY m.id DESC");
+$ewaste_rows   = $wpdb->get_results("SELECT m.id, m.name, m.lot_number, c.name AS company_name FROM $ewastes m LEFT JOIN $companies c ON m.company_id=c.id ORDER BY m.id DESC");
 
 $row = $row ?: (object)[
     'recycle_date' => date('Y-m-d'),
     'company_id' => 0,
-    'metal_composition_id' => 0,
+    'ewaste_composition_id' => 0,
     'slug' => '',
 ];
 
@@ -98,8 +98,8 @@ echo '<div class="row"><div class="col-md-3"><label class="form-label">Recycle d
 echo '<div class="col-md-4"><label class="form-label">Company*</label><select name="company_id" class="form-select rm-select2"><option value="">Select company</option>';
 foreach ($company_rows as $c) echo '<option value="'.intval($c->id).'" '.selected($row->company_id, $c->id, false).'>'.esc_html($c->name).'</option>';
 echo '</select></div>';
-echo '<div class="col-md-5"><label class="form-label">Metal Composition*</label><select name="metal_composition_id" class="form-select rm-select2"><option value="">Select metal</option>';
-foreach ($metal_rows as $m) echo '<option value="'.intval($m->id).'" '.selected($row->metal_composition_id, $m->id, false).'>'.esc_html($m->company_name.' - '.$m->name.' ('.$m->lot_number.')').'</option>';
+echo '<div class="col-md-5"><label class="form-label">E Waste*</label><select name="ewaste_composition_id" class="form-select rm-select2"><option value="">Select ewaste</option>';
+foreach ($ewaste_rows as $m) echo '<option value="'.intval($m->id).'" '.selected($row->ewaste_composition_id, $m->id, false).'>'.esc_html($m->company_name.' - '.$m->name.' ('.$m->lot_number.')').'</option>';
 echo '</select></div></div>';
 echo '<div class="mt-3"><label class="form-label">Slug (Read Only)</label><input name="slug" type="text" class="form-control" value="'.esc_attr($row->slug).'" readonly/></div>';
 echo '</div>';

@@ -5,7 +5,7 @@ global $wpdb;
 $companies = RM_Helpers::table('companies');
 $recycles  = RM_Helpers::table('recycles');
 $items     = RM_Helpers::table('recycle_items');
-$metals    = RM_Helpers::table('metal_compositions');
+$ewastes    = RM_Helpers::table('ewastes');
 
 $company_slug = get_query_var('rm_company_slug');
 $recycle_slug = get_query_var('rm_recycle_slug');
@@ -45,7 +45,7 @@ if ($company_slug && $recycle_slug) {
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $company_slug));
     $recycle = $wpdb->get_row($wpdb->prepare("SELECT * FROM $recycles WHERE slug=%s", $recycle_slug));
     if (!$company || !$recycle || $recycle->company_id != $company->id) { status_header(404); echo 'Not found'; return; }
-    $metal = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metals WHERE id=%d", $recycle->metal_composition_id));
+    $ewaste = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $recycle->ewaste_composition_id));
     $creator = $recycle->create_id ? get_user_by('id', $recycle->create_id) : null;
 
     echo '<div class="rm-public">';
@@ -59,8 +59,8 @@ if ($company_slug && $recycle_slug) {
     echo '<h2>Recycle Info</h2>';
     echo '<p><strong>Date:</strong> ' . esc_html($recycle->recycle_date) . '</p>';
     echo '<p><strong>Created by:</strong> ' . ($creator ? esc_html($creator->display_name) : '-') . '</p>';
-    echo '<p><strong>Metal Composition:</strong> ' . esc_html($metal ? $metal->name : '-') . '</p>';
-    echo '<p><strong>Lot Number:</strong> ' . esc_html($metal ? $metal->lot_number : '-') . '</p>';
+    echo '<p><strong>E Waste:</strong> ' . esc_html($ewaste ? $ewaste->name : '-') . '</p>';
+    echo '<p><strong>Lot Number:</strong> ' . esc_html($ewaste ? $ewaste->lot_number : '-') . '</p>';
 
     // Items with pagination
     $per_page = 10;

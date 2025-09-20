@@ -1,13 +1,13 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 global $wpdb;
-$table = RM_Helpers::table('metal_compositions');
+$table = RM_Helpers::table('ewastes');
 $companies = RM_Helpers::table('companies');
 
 $action = isset($_GET['action']) ? sanitize_key($_GET['action']) : '';
-if ($action === 'delete' && isset($_GET['id']) && check_admin_referer('rm_metal_delete')) {
+if ($action === 'delete' && isset($_GET['id']) && check_admin_referer('rm_ewaste_delete')) {
     $wpdb->delete($table, ['id' => absint($_GET['id'])]);
-    echo '<div class="updated"><p>' . esc_html__('Metal Composition deleted.', 'recycle-manager') . '</p></div>';
+    echo '<div class="updated"><p>' . esc_html__('E Waste deleted.', 'recycle-manager') . '</p></div>';
 }
 
 $per_page = 10;
@@ -16,10 +16,10 @@ $offset = ($paged - 1) * $per_page;
 
 $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM $table");
 $rows  = $wpdb->get_results($wpdb->prepare("SELECT m.*, c.name AS company_name FROM $table m LEFT JOIN $companies c ON m.company_id=c.id ORDER BY m.id DESC LIMIT %d OFFSET %d", $per_page, $offset));
-$pagination = RM_Helpers::paginate($total, $per_page, $paged, admin_url('admin.php?page=rm_metals'));
+$pagination = RM_Helpers::paginate($total, $per_page, $paged, admin_url('admin.php?page=rm_ewastes'));
 
-echo '<div class="wrap"><h1 class="wp-heading-inline">' . esc_html__('Metal Composition', 'recycle-manager') . '</h1>';
-echo ' <a href="' . esc_url(admin_url('admin.php?page=rm_metals&view=edit')) . '" class="page-title-action">' . esc_html__('Add New', 'recycle-manager') . '</a>';
+echo '<div class="wrap"><h1 class="wp-heading-inline">' . esc_html__('E Waste', 'recycle-manager') . '</h1>';
+echo ' <a href="' . esc_url(admin_url('admin.php?page=rm_ewastes&view=edit')) . '" class="page-title-action">' . esc_html__('Add New', 'recycle-manager') . '</a>';
 echo '<hr class="wp-header-end" />';
 
 echo '<table class="widefat fixed striped"><thead><tr>
@@ -32,8 +32,8 @@ echo '<table class="widefat fixed striped"><thead><tr>
 
 if ($rows) {
     foreach ($rows as $r) {
-        $edit = admin_url('admin.php?page=rm_metals&view=edit&id=' . intval($r->id));
-        $del  = wp_nonce_url(admin_url('admin.php?page=rm_metals&action=delete&id=' . intval($r->id)), 'rm_metal_delete');
+        $edit = admin_url('admin.php?page=rm_ewastes&view=edit&id=' . intval($r->id));
+        $del  = wp_nonce_url(admin_url('admin.php?page=rm_ewastes&action=delete&id=' . intval($r->id)), 'rm_ewaste_delete');
         echo '<tr>';
         echo '<td><strong>' . esc_html($r->name) . '</strong><br/><code>' . esc_html($r->slug) . '</code></td>';
         echo '<td>' . esc_html($r->lot_number) . '</td>';

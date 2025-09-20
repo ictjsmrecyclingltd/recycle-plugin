@@ -36,7 +36,7 @@ class RM_Admin {
 
         add_submenu_page('rm_recycle', __('Recycles', 'recycle-manager'), __('Recycles', 'recycle-manager'), $cap, 'rm_recycle', [$this, 'recycle_page'], 'dashicons-trash');
         add_submenu_page('rm_recycle', __('Companies', 'recycle-manager'), __('Company', 'recycle-manager'), $cap, 'rm_companies', [$this, 'companies_page'], 'dashicons-building');
-        add_submenu_page('rm_recycle', __('Metal Composition', 'recycle-manager'), __('Metal Composition', 'recycle-manager'), $cap, 'rm_metals', [$this, 'metals_page'], 'dashicons-hammer');
+        add_submenu_page('rm_recycle', __('E Waste', 'recycle-manager'), __('E Waste', 'recycle-manager'), $cap, 'rm_ewastes', [$this, 'ewastes_page'], 'dashicons-hammer');
     }
 
     // Companies
@@ -52,16 +52,16 @@ class RM_Admin {
         }
     }
 
-    // Metals
-    public function metals_page() {
+    // EWastes
+    public function ewastes_page() {
         RM_Helpers::require_manage_cap();
         $view = isset($_GET['view']) ? sanitize_key($_GET['view']) : 'list';
         switch ($view) {
             case 'edit':
-                include RM_DIR . 'admin/pages/metal-edit.php';
+                include RM_DIR . 'admin/pages/ewaste-edit.php';
                 break;
             default:
-                include RM_DIR . 'admin/pages/metal-list.php';
+                include RM_DIR . 'admin/pages/ewaste-list.php';
         }
     }
 

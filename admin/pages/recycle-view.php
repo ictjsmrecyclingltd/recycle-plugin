@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) { exit; }
 global $wpdb;
 $recycles = RM_Helpers::table('recycles');
 $companies = RM_Helpers::table('companies');
-$metals = RM_Helpers::table('metal_compositions');
+$ewastes = RM_Helpers::table('ewastes');
 $items = RM_Helpers::table('recycle_items');
 
 $id = isset($_GET['id']) ? absint($_GET['id']) : 0;
@@ -11,7 +11,7 @@ $r = $wpdb->get_row($wpdb->prepare("SELECT * FROM $recycles WHERE id=%d", $id));
 if (!$r) { echo '<div class="wrap"><p>' . esc_html__('Not found.', 'recycle-manager') . '</p></div>'; return; }
 
 $c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE id=%d", $r->company_id));
-$m = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metals WHERE id=%d", $r->metal_composition_id));
+$m = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $r->ewaste_composition_id));
 $creator = $r->create_id ? get_user_by('id', $r->create_id) : null;
 
 echo '<div class="wrap"><h1>' . esc_html__('Recycle Details', 'recycle-manager') . '</h1>';
@@ -21,7 +21,7 @@ echo '<p><strong>Date:</strong> ' . esc_html($r->recycle_date) . '</p>';
 echo '<p><strong>Slug:</strong> <code>' . esc_html($r->slug) . '</code></p>';
 echo '<p><strong>Created by:</strong> ' . ($creator ? esc_html($creator->display_name) : '-') . '</p>';
 echo '<p><strong>Company:</strong> ' . esc_html($c ? $c->name : '-') . '</p>';
-echo '<p><strong>Metal Composition:</strong> ' . esc_html($m ? ($m->name . ' / ' . $m->lot_number) : '-') . '</p>';
+echo '<p><strong>E Waste:</strong> ' . esc_html($m ? ($m->name . ' / ' . $m->lot_number) : '-') . '</p>';
 echo '</div></div>';
 
 echo '<div class="col-md-6"><div class="card p-3"><h2>Company Contact</h2>';
