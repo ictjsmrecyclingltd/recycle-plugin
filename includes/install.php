@@ -22,11 +22,11 @@ class RM_Install {
 
         $companies = RM_Helpers::table('companies');
         $ewastes    = RM_Helpers::table('ewastes');
-        $recycles  = RM_Helpers::table('recycles');
-        $items     = RM_Helpers::table('recycle_items');
+        $metal_compositions  = RM_Helpers::table('metal_compositions');
+        $items     = RM_Helpers::table('metal_composition_items');
 
         // Companies
-        $sql1 = "CREATE TABLE $companies (
+        $sql1 = "CREATE TABLE IF NOT EXISTS $companies (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             name VARCHAR(255) NOT NULL,
             description TEXT NULL,
@@ -50,7 +50,7 @@ class RM_Install {
         ) $charset_collate;";
 
         // EWaste compositions
-        $sql2 = "CREATE TABLE $ewastes (
+        $sql2 = "CREATE TABLE IF NOT EXISTS $ewastes (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             name VARCHAR(255) NOT NULL,
             description TEXT NULL,
@@ -67,26 +67,26 @@ class RM_Install {
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // Recycles (Disposals)
-        $sql3 = "CREATE TABLE $recycles (
+        // MetalCompositions (Disposals)
+        $sql3 = "CREATE TABLE IF NOT EXISTS $metal_compositions (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            recycle_date DATE NOT NULL,
+            metal_composition_date DATE NOT NULL,
             company_id BIGINT UNSIGNED NOT NULL,
             ewaste_composition_id BIGINT UNSIGNED NOT NULL,
             slug VARCHAR(255) NOT NULL,
             create_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
-            UNIQUE KEY uniq_recycle_slug (slug),
-            KEY idx_recycle_company (company_id),
-            KEY idx_recycle_ewaste (ewaste_composition_id),
+            UNIQUE KEY uniq_metal_composition_slug (slug),
+            KEY idx_metal_composition_company (company_id),
+            KEY idx_metal_composition_ewaste (ewaste_composition_id),
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // Recycle items (Disposal Items)
-        $sql4 = "CREATE TABLE $items (
+        // MetalComposition items (Disposal Items)
+        $sql4 = "CREATE TABLE IF NOT EXISTS $items (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            recycle_id BIGINT UNSIGNED NOT NULL,
+            metal_composition_id BIGINT UNSIGNED NOT NULL,
             description TEXT NULL,
             quantity INT NOT NULL DEFAULT 0,
             weight_kg DECIMAL(12,3) NOT NULL DEFAULT 0,
@@ -96,7 +96,7 @@ class RM_Install {
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             UNIQUE KEY uniq_item_slug (slug),
-            KEY idx_item_recycle (recycle_id),
+            KEY idx_item_recycle (metal_composition_id),
             PRIMARY KEY (id)
         ) $charset_collate;";
 
@@ -117,12 +117,10 @@ class RM_Install {
     }
 
     public static function rewrite_rules() {
-        // /recycles/{company-slug}
-        add_rewrite_rule('^recycles/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]', 'top');
-        // /recycles/{company-slug}/{recycle-slug}
-        add_rewrite_rule('^recycles/([^/]+)/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]&rm_recycle_slug=$matches[2]', 'top');
+        add_rewrite_rule('^metal_compositions/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]', 'top');
+        add_rewrite_rule('^metal_compositions/([^/]+)/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]&rm_metal_composition_slug=$matches[2]', 'top');
         add_rewrite_tag('%rm_company_slug%', '([^&]+)');
-        add_rewrite_tag('%rm_recycle_slug%', '([^&]+)');
+        add_rewrite_tag('%rm_metal_composition_slug%', '([^&]+)');
     }
 }
 

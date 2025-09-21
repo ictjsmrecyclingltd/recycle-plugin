@@ -1,26 +1,26 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 global $wpdb;
-$recycles = RM_Helpers::table('recycles');
+$metal_compositions = RM_Helpers::table('metal_compositions');
 $companies = RM_Helpers::table('companies');
 $ewastes = RM_Helpers::table('ewastes');
-$items = RM_Helpers::table('recycle_items');
+$items = RM_Helpers::table('metal_composition_items');
 
 $id = isset($_GET['id']) ? absint($_GET['id']) : 0;
-$row = $id ? $wpdb->get_row($wpdb->prepare("SELECT * FROM $recycles WHERE id=%d", $id)) : null;
-$item_rows = $id ? $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE recycle_id=%d ORDER BY id ASC", $id)) : [];
+$row = $id ? $wpdb->get_row($wpdb->prepare("SELECT * FROM $metal_compositions WHERE id=%d", $id)) : null;
+$item_rows = $id ? $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id ASC", $id)) : [];
 
 $errors = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_save')) {
-    $recycle_date = sanitize_text_field($_POST['recycle_date'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_metal_composition_save')) {
+    $metal_composition_date = sanitize_text_field($_POST['metal_composition_date'] ?? '');
     $company_id = absint($_POST['company_id'] ?? 0);
     $ewaste_id = absint($_POST['ewaste_composition_id'] ?? 0);
-    if (!$recycle_date) $errors[] = __('Recycle date is required.', 'recycle-manager');
+    if (!$metal_composition_date) $errors[] = __('MetalComposition date is required.', 'recycle-manager');
     if (!$company_id) $errors[] = __('Company is required.', 'recycle-manager');
     if (!$ewaste_id) $errors[] = __('E Waste is required.', 'recycle-manager');
 
     $data = [
-        'recycle_date' => $recycle_date,
+        'metal_composition_date' => $metal_composition_date,
         'company_id' => $company_id,
         'ewaste_composition_id' => $ewaste_id,
         'slug' => sanitize_title($_POST['slug'] ?? ''),
@@ -30,13 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_sav
 
     if (empty($errors)) {
         if ($row) {
-            $wpdb->update($recycles, $data, ['id' => $row->id]);
-            $recycle_id = $row->id;
+            $wpdb->update($metal_compositions, $data, ['id' => $row->id]);
+            $metal_composition_id = $row->id;
         } else {
             $data['created_at'] = RM_Helpers::now();
             $data['create_id'] = get_current_user_id();
-            $wpdb->insert($recycles, $data);
-            $recycle_id = $wpdb->insert_id;
+            $wpdb->insert($metal_compositions, $data);
+            $metal_composition_id = $wpdb->insert_id;
         }
 
         // Process dynamic items
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_sav
         $rem  = $_POST['item_remark'] ?? [];
 
         // Remove existing then re-insert (simple approach)
-        $wpdb->delete($items, ['recycle_id' => $recycle_id]);
+        $wpdb->delete($items, ['metal_composition_id' => $metal_composition_id]);
 
         $seen = [];
         for ($i=0; $i < count($desc); $i++) {
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_sav
             if (isset($seen[$key])) continue; // prevent duplicates
             $seen[$key] = true;
             $wpdb->insert($items, [
-                'recycle_id' => $recycle_id,
+                'metal_composition_id' => $metal_composition_id,
                 'description' => $d,
                 'quantity' => $q,
                 'weight_kg' => $w,
@@ -70,9 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_recycle_sav
             ]);
         }
 
-        echo '<div class="updated"><p>' . esc_html__('Recycle saved.', 'recycle-manager') . '</p></div>';
-        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM $recycles WHERE id=%d", $recycle_id));
-        $item_rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE recycle_id=%d ORDER BY id ASC", $recycle_id));
+        echo '<div class="updated"><p>' . esc_html__('MetalComposition saved.', 'recycle-manager') . '</p></div>';
+        $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metal_compositions WHERE id=%d", $metal_composition_id));
+        $item_rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id ASC", $metal_composition_id));
     } else {
         echo '<div class="error"><p>' . implode('<br/>', array_map('esc_html', $errors)) . '</p></div>';
     }
@@ -83,18 +83,18 @@ $company_rows = $wpdb->get_results("SELECT id, name FROM $companies ORDER BY nam
 $ewaste_rows   = $wpdb->get_results("SELECT m.id, m.name, m.lot_number, c.name AS company_name FROM $ewastes m LEFT JOIN $companies c ON m.company_id=c.id ORDER BY m.id DESC");
 
 $row = $row ?: (object)[
-    'recycle_date' => date('Y-m-d'),
+    'metal_composition_date' => date('Y-m-d'),
     'company_id' => 0,
     'ewaste_composition_id' => 0,
     'slug' => '',
 ];
 
-echo '<div class="wrap"><h1>' . ($id ? esc_html__('Edit Recycle', 'recycle-manager') : esc_html__('Add Recycle', 'recycle-manager')) . '</h1>';
+echo '<div class="wrap"><h1>' . ($id ? esc_html__('Edit MetalComposition', 'recycle-manager') : esc_html__('Add MetalComposition', 'recycle-manager')) . '</h1>';
 echo '<form method="post" class="rm-form">';
-wp_nonce_field('rm_recycle_save');
+wp_nonce_field('rm_metal_composition_save');
 
 echo '<div class="card p-3 mb-3">';
-echo '<div class="row"><div class="col-md-3"><label class="form-label">Recycle date*</label><input name="recycle_date" type="date" class="form-control" value="'.esc_attr($row->recycle_date).'"/></div>';
+echo '<div class="row"><div class="col-md-3"><label class="form-label">MetalComposition date*</label><input name="metal_composition_date" type="date" class="form-control" value="'.esc_attr($row->metal_composition_date).'"/></div>';
 echo '<div class="col-md-4"><label class="form-label">Company*</label><select name="company_id" class="form-select rm-select2"><option value="">Select company</option>';
 foreach ($company_rows as $c) echo '<option value="'.intval($c->id).'" '.selected($row->company_id, $c->id, false).'>'.esc_html($c->name).'</option>';
 echo '</select></div>';
@@ -105,7 +105,7 @@ echo '<div class="mt-3"><label class="form-label">Slug (Read Only)</label><input
 echo '</div>';
 
 // Items section
-echo '<div class="card p-3"><h2>' . esc_html__('Recycle Items', 'recycle-manager') . '</h2>';
+echo '<div class="card p-3"><h2>' . esc_html__('MetalComposition Items', 'recycle-manager') . '</h2>';
 echo '<div id="rm-items">';
 if ($item_rows) {
     foreach ($item_rows as $it) {

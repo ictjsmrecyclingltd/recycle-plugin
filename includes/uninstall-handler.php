@@ -6,8 +6,8 @@ class RM_Uninstall {
         global $wpdb;
         // Best-effort silent rollback
         $tables = [
-            RM_Helpers::table('recycle_items'),
-            RM_Helpers::table('recycles'),
+            RM_Helpers::table('metal_composition_items'),
+            RM_Helpers::table('metal_compositions'),
             RM_Helpers::table('ewastes'),
             RM_Helpers::table('companies'),
         ];

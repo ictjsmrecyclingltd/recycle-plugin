@@ -1,4 +1,4 @@
 <?php
 if (!defined('ABSPATH')) { exit; }
 
-class RM_Recycle {}
+class RM_MetalComposition {}

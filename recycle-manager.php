@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Recycle Manager
- * Description: Manage Companies, E Wastes, Recycles and Recycle Items with searchable public pages and paginated admin CRUD. Includes install/uninstall/update routines.
- * Version: 1.2.0
+ * Description: Manage Companies, E Wastes, Metal Compositions and MetalComposition Items with searchable public pages and paginated admin CRUD. Includes install/uninstall/update routines.
+ * Version: 1.2.1
  * Author: Tahmid farzan
  * Author URI: https://tahmidfarzan.gitlab.io/
  * Requires at least: 5.0

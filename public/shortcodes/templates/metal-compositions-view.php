@@ -3,35 +3,35 @@ if (!defined('ABSPATH')) { exit; }
 global $wpdb;
 
 $companies = RM_Helpers::table('companies');
-$recycles  = RM_Helpers::table('recycles');
-$items     = RM_Helpers::table('recycle_items');
+$metal_compositions  = RM_Helpers::table('metal_compositions');
+$items     = RM_Helpers::table('metal_composition_items');
 $ewastes    = RM_Helpers::table('ewastes');
 
 $company_slug = get_query_var('rm_company_slug');
-$recycle_slug = get_query_var('rm_recycle_slug');
+$metal_composition_slug = get_query_var('rm_metal_composition_slug');
 
-if ($company_slug && !$recycle_slug) {
-    // /recycles/{company}
+if ($company_slug && !$metal_composition_slug) {
+    // /metal_compositions/{company}
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $company_slug));
     if (!$company) { status_header(404); echo 'Not found'; return; }
     $per_page = 10;
     $paged = max(1, absint($_GET['rpaged'] ?? 1));
     $offset = ($paged - 1) * $per_page;
-    $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $recycles WHERE company_id=%d", $company->id));
-    $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $recycles WHERE company_id=%d ORDER BY recycle_date DESC LIMIT %d OFFSET %d", $company->id, $per_page, $offset));
+    $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $metal_compositions WHERE company_id=%d", $company->id));
+    $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $metal_compositions WHERE company_id=%d ORDER BY metal_composition_date DESC LIMIT %d OFFSET %d", $company->id, $per_page, $offset));
 
-    echo '<div class="rm-public"><h2>Recycles for ' . esc_html($company->name) . '</h2>';
+    echo '<div class="rm-public"><h2>Metal Compositions for ' . esc_html($company->name) . '</h2>';
     echo '<ul>';
     foreach ($rows as $r) {
-        $url = home_url('/recycles/' . $company->slug . '/' . $r->slug);
-        echo '<li><a href="'.esc_url($url).'">'.esc_html($r->recycle_date).' - '.esc_html($r->slug).'</a></li>';
+        $url = home_url('/metal_compositions/' . $company->slug . '/' . $r->slug);
+        echo '<li><a href="'.esc_url($url).'">'.esc_html($r->metal_composition_date).' - '.esc_html($r->slug).'</a></li>';
     }
     echo '</ul>';
     $total_pages = max(1, ceil($total / $per_page));
     if ($total_pages > 1) {
         echo '<div class="rm-pagination">';
         for ($i=1; $i<=$total_pages; $i++) {
-            $link = add_query_arg(['rpaged' => $i], home_url('/recycles/' . $company->slug . '/'));
+            $link = add_query_arg(['rpaged' => $i], home_url('/metal_compositions/' . $company->slug . '/'));
             echo '<a class="rm-page' . ($i==$paged?' current':'') . '" href="' . esc_url($link) . '">' . intval($i) . '</a> ';
         }
         echo '</div>';
@@ -40,10 +40,10 @@ if ($company_slug && !$recycle_slug) {
     return;
 }
 
-if ($company_slug && $recycle_slug) {
-    // /recycles/{company}/{recycle}
+if ($company_slug && $metal_composition_slug) {
+    // /metal_compositions/{company}/{recycle}
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $company_slug));
-    $recycle = $wpdb->get_row($wpdb->prepare("SELECT * FROM $recycles WHERE slug=%s", $recycle_slug));
+    $recycle = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metal_compositions WHERE slug=%s", $metal_composition_slug));
     if (!$company || !$recycle || $recycle->company_id != $company->id) { status_header(404); echo 'Not found'; return; }
     $ewaste = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $recycle->ewaste_composition_id));
     $creator = $recycle->create_id ? get_user_by('id', $recycle->create_id) : null;
@@ -56,8 +56,8 @@ if ($company_slug && $recycle_slug) {
     echo '<p><strong>Email:</strong> ' . esc_html($company->contact_email) . '</p>';
     echo '<p><strong>Phone:</strong> ' . esc_html($company->contact_phone) . '</p>';
 
-    echo '<h2>Recycle Info</h2>';
-    echo '<p><strong>Date:</strong> ' . esc_html($recycle->recycle_date) . '</p>';
+    echo '<h2>MetalComposition Info</h2>';
+    echo '<p><strong>Date:</strong> ' . esc_html($recycle->metal_composition_date) . '</p>';
     echo '<p><strong>Created by:</strong> ' . ($creator ? esc_html($creator->display_name) : '-') . '</p>';
     echo '<p><strong>E Waste:</strong> ' . esc_html($ewaste ? $ewaste->name : '-') . '</p>';
     echo '<p><strong>Lot Number:</strong> ' . esc_html($ewaste ? $ewaste->lot_number : '-') . '</p>';
@@ -66,10 +66,10 @@ if ($company_slug && $recycle_slug) {
     $per_page = 10;
     $paged = max(1, absint($_GET['ipaged'] ?? 1));
     $offset = ($paged - 1) * $per_page;
-    $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $items WHERE recycle_id=%d", $recycle->id));
-    $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE recycle_id=%d ORDER BY id DESC LIMIT %d OFFSET %d", $recycle->id, $per_page, $offset));
+    $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $items WHERE metal_composition_id=%d", $recycle->id));
+    $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id DESC LIMIT %d OFFSET %d", $recycle->id, $per_page, $offset));
 
-    echo '<h3>Recycle Items</h3>';
+    echo '<h3>MetalComposition Items</h3>';
     echo '<table class="rm-table"><thead><tr><th>Description</th><th>Quantity</th><th>Weight (Kg)</th><th>Remark</th></tr></thead><tbody>';
     if ($rows) {
         foreach ($rows as $it) {
@@ -84,7 +84,7 @@ if ($company_slug && $recycle_slug) {
     if ($total_pages > 1) {
         echo '<div class="rm-pagination">';
         for ($i=1; $i<=$total_pages; $i++) {
-            $link = add_query_arg(['ipaged' => $i], home_url('/recycles/' . $company->slug . '/' . $recycle->slug));
+            $link = add_query_arg(['ipaged' => $i], home_url('/metal_compositions/' . $company->slug . '/' . $recycle->slug));
             echo '<a class="rm-page' . ($i==$paged?' current':'') . '" href="' . esc_url($link) . '">' . intval($i) . '</a> ';
         }
         echo '</div>';

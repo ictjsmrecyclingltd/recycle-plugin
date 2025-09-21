@@ -4,8 +4,8 @@ if (!defined('ABSPATH')) { exit; }
 add_shortcode('recycle_search', function($atts){
     global $wpdb;
     $companies = RM_Helpers::table('companies');
-    $recycles  = RM_Helpers::table('recycles');
-    $items     = RM_Helpers::table('recycle_items');
+    $metal_compositions  = RM_Helpers::table('metal_compositions');
+    $items     = RM_Helpers::table('metal_composition_items');
 
     $uniq = isset($_GET['uniq']) ? sanitize_text_field($_GET['uniq']) : '';
     $per_page = 10;
@@ -22,14 +22,14 @@ add_shortcode('recycle_search', function($atts){
     if ($uniq) {
         $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE uniqid=%s", $uniq));
         if ($company) {
-            echo '<h3>' . esc_html__('Recycle List for', 'recycle-manager') . ' ' . esc_html($company->name) . '</h3>';
-            $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $recycles WHERE company_id=%d", $company->id));
-            $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $recycles WHERE company_id=%d ORDER BY recycle_date DESC LIMIT %d OFFSET %d", $company->id, $per_page, $offset));
+            echo '<h3>' . esc_html__('Metal Composition List for', 'recycle-manager') . ' ' . esc_html($company->name) . '</h3>';
+            $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $metal_compositions WHERE company_id=%d", $company->id));
+            $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $metal_compositions WHERE company_id=%d ORDER BY metal_composition_date DESC LIMIT %d OFFSET %d", $company->id, $per_page, $offset));
 
             echo '<ul class="rm-recycle-list">';
             foreach ($rows as $r) {
-                $url = home_url('/recycles/' . $company->slug . '/' . $r->slug);
-                echo '<li><a href="' . esc_url($url) . '">' . esc_html($r->recycle_date) . ' - ' . esc_html($r->slug) . '</a></li>';
+                $url = home_url('/metal_compositions/' . $company->slug . '/' . $r->slug);
+                echo '<li><a href="' . esc_url($url) . '">' . esc_html($r->metal_composition_date) . ' - ' . esc_html($r->slug) . '</a></li>';
             }
             echo '</ul>';
 
@@ -52,17 +52,17 @@ add_shortcode('recycle_search', function($atts){
 
 // Router templates for pretty URLs
 add_action('init', function(){
-    // Create page "recycles" if not exists (once)
-    if (!get_option('rm_recycles_page_created')) {
+    // Create page "metal_compositions" if not exists (once)
+    if (!get_option('rm_metal_compositions_page_created')) {
         $page_id = wp_insert_post([
-            'post_title' => 'recycles',
-            'post_name'  => 'recycles',
+            'post_title' => 'metal_compositions',
+            'post_name'  => 'metal_compositions',
             'post_type'  => 'page',
             'post_status'=> 'publish',
-            'post_content' => '[recycle_search]',
+            'post_content' => '[metal_composition_search]',
         ]);
         if ($page_id && !is_wp_error($page_id)) {
-            update_option('rm_recycles_page_created', $page_id);
+            update_option('rm_metal_compositions_page_created', $page_id);
         }
     }
 });
