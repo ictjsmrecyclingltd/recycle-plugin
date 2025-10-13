@@ -72,14 +72,14 @@ class RM_Install {
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             metal_composition_date DATE NOT NULL,
             company_id BIGINT UNSIGNED NOT NULL,
-            ewaste_composition_id BIGINT UNSIGNED NOT NULL,
+            ewaste_id BIGINT UNSIGNED NOT NULL,
             slug VARCHAR(255) NOT NULL,
             create_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             UNIQUE KEY uniq_metal_composition_slug (slug),
             KEY idx_metal_composition_company (company_id),
-            KEY idx_metal_composition_ewaste (ewaste_composition_id),
+            KEY idx_metal_composition_ewaste (ewaste_id),
             PRIMARY KEY (id)
         ) $charset_collate;";
 

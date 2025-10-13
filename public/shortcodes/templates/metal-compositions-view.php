@@ -45,7 +45,7 @@ if ($company_slug && $metal_composition_slug) {
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $company_slug));
     $recycle = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metal_compositions WHERE slug=%s", $metal_composition_slug));
     if (!$company || !$recycle || $recycle->company_id != $company->id) { status_header(404); echo 'Not found'; return; }
-    $ewaste = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $recycle->ewaste_composition_id));
+    $ewaste = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $recycle->ewaste_id));
     $creator = $recycle->create_id ? get_user_by('id', $recycle->create_id) : null;
 
     echo '<div class="rm-public">';

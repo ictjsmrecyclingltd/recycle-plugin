@@ -13,7 +13,7 @@ $total = (int) $wpdb->get_var("SELECT COUNT(*) FROM $table");
 $rows  = $wpdb->get_results($wpdb->prepare("SELECT r.*, c.name AS company_name, m.name AS ewaste_name, m.lot_number
  FROM $table r 
  LEFT JOIN $companies c ON r.company_id=c.id
- LEFT JOIN $ewastes m ON r.ewaste_composition_id=m.id
+ LEFT JOIN $ewastes m ON r.ewaste_id=m.id
  ORDER BY r.id DESC LIMIT %d OFFSET %d", $per_page, $offset));
 $pagination = RM_Helpers::paginate($total, $per_page, $paged, admin_url('admin.php?page=rm_recycle'));
 

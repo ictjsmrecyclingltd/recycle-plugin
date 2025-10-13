@@ -14,7 +14,7 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_metal_composition_save')) {
     $metal_composition_date = sanitize_text_field($_POST['metal_composition_date'] ?? '');
     $company_id = absint($_POST['company_id'] ?? 0);
-    $ewaste_id = absint($_POST['ewaste_composition_id'] ?? 0);
+    $ewaste_id = absint($_POST['ewaste_id'] ?? 0);
     if (!$metal_composition_date) $errors[] = __('MetalComposition date is required.', 'recycle-manager');
     if (!$company_id) $errors[] = __('Company is required.', 'recycle-manager');
     if (!$ewaste_id) $errors[] = __('E Waste is required.', 'recycle-manager');
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_admin_referer('rm_metal_compo
     $data = [
         'metal_composition_date' => $metal_composition_date,
         'company_id' => $company_id,
-        'ewaste_composition_id' => $ewaste_id,
+        'ewaste_id' => $ewaste_id,
         'slug' => sanitize_title($_POST['slug'] ?? ''),
         'updated_at' => RM_Helpers::now(),
     ];
@@ -85,7 +85,7 @@ $ewaste_rows   = $wpdb->get_results("SELECT m.id, m.name, m.lot_number, c.name A
 $row = $row ?: (object)[
     'metal_composition_date' => date('Y-m-d'),
     'company_id' => 0,
-    'ewaste_composition_id' => 0,
+    'ewaste_id' => 0,
     'slug' => '',
 ];
 
@@ -98,8 +98,8 @@ echo '<div class="row"><div class="col-md-3"><label class="form-label">MetalComp
 echo '<div class="col-md-4"><label class="form-label">Company*</label><select name="company_id" class="form-select rm-select2"><option value="">Select company</option>';
 foreach ($company_rows as $c) echo '<option value="'.intval($c->id).'" '.selected($row->company_id, $c->id, false).'>'.esc_html($c->name).'</option>';
 echo '</select></div>';
-echo '<div class="col-md-5"><label class="form-label">E Waste*</label><select name="ewaste_composition_id" class="form-select rm-select2"><option value="">Select ewaste</option>';
-foreach ($ewaste_rows as $m) echo '<option value="'.intval($m->id).'" '.selected($row->ewaste_composition_id, $m->id, false).'>'.esc_html($m->company_name.' - '.$m->name.' ('.$m->lot_number.')').'</option>';
+echo '<div class="col-md-5"><label class="form-label">E Waste*</label><select name="ewaste_id" class="form-select rm-select2"><option value="">Select ewaste</option>';
+foreach ($ewaste_rows as $m) echo '<option value="'.intval($m->id).'" '.selected($row->ewaste_id, $m->id, false).'>'.esc_html($m->company_name.' - '.$m->name.' ('.$m->lot_number.')').'</option>';
 echo '</select></div></div>';
 echo '<div class="mt-3"><label class="form-label">Slug (Read Only)</label><input name="slug" type="text" class="form-control" value="'.esc_attr($row->slug).'" readonly/></div>';
 echo '</div>';

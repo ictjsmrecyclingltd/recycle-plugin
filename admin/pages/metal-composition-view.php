@@ -11,7 +11,7 @@ $r = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metal_compositions WHERE id=%
 if (!$r) { echo '<div class="wrap"><p>' . esc_html__('Not found.', 'recycle-manager') . '</p></div>'; return; }
 
 $c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE id=%d", $r->company_id));
-$m = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $r->ewaste_composition_id));
+$m = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $r->ewaste_id));
 $creator = $r->create_id ? get_user_by('id', $r->create_id) : null;
 
 echo '<div class="wrap"><h1>' . esc_html__('MetalComposition Details', 'recycle-manager') . '</h1>';
