@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Recycle Manager
  * Description: Manage Companies, E Wastes, Metal Compositions and MetalComposition Items with searchable public pages and paginated admin CRUD. Includes install/uninstall/update routines.
- * Version: 1.0.2
- * Author: Tahmid farzan
+ * Version: 1.2.5
+ * Author: Tahmid Farzan
  * Author URI: https://tahmidfarzan.gitlab.io/
  * Requires at least: 5.0
  * Requires PHP: 7.4
@@ -12,8 +12,11 @@
 
 if (!defined('ABSPATH')) { exit; }
 
+define('RM_VERSION', '1.2.2');
+define('RM_DIR', plugin_dir_path(__FILE__));
+
 // Load constants and paths
-require_once plugin_dir_path(__FILE__) . 'content.php';
+require_once RM_DIR . 'content.php';
 
 // Autoload simple classes from models/
 spl_autoload_register(function($class){
@@ -23,7 +26,7 @@ spl_autoload_register(function($class){
     }
 });
 
-// Helpers
+// Helpers and core
 require_once RM_DIR . 'includes/helpers.php';
 require_once RM_DIR . 'includes/install.php';
 require_once RM_DIR . 'includes/router.php';
@@ -45,7 +48,15 @@ if (is_admin()) {
 // Public shortcode
 require_once RM_DIR . 'public/shortcodes/recycle-search.php';
 
-// Enqueue public assets (if needed in future)
+// Enqueue public assets (future)
 add_action('wp_enqueue_scripts', function(){
-    // Currently shortcode prints minimal markup; add front-end styles/scripts here if needed.
+    // Add front-end styles/scripts here if needed
+});
+
+// Admin notice for upgrades
+add_action('admin_notices', function() {
+    if (get_transient('rm_plugin_upgraded')) {
+        echo '<div class="notice notice-success"><p>Recycle Manager upgraded to version ' . RM_VERSION . '!</p></div>';
+        delete_transient('rm_plugin_upgraded');
+    }
 });

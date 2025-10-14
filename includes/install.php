@@ -1,9 +1,11 @@
 <?php
-if (!defined('ABSPATH')) { exit; }
+if (! defined('ABSPATH')) {exit;}
 
-class RM_Install {
+class RM_Install
+{
 
-    public static function check_requirements() {
+    public static function check_requirements()
+    {
         global $wp_version;
         if (version_compare(PHP_VERSION, '7.4', '<')) {
             return new WP_Error('php_version', __('Recycle Manager requires PHP 7.4 or higher.', 'recycle-manager'));
@@ -14,16 +16,17 @@ class RM_Install {
         return true;
     }
 
-    public static function install_db() {
+    public static function install_db()
+    {
         global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
         $charset_collate = $wpdb->get_charset_collate();
 
-        $companies = RM_Helpers::table('companies');
-        $ewastes    = RM_Helpers::table('ewastes');
-        $metal_compositions  = RM_Helpers::table('metal_compositions');
-        $items     = RM_Helpers::table('metal_composition_items');
+        $companies          = RM_Helpers::table('companies');
+        $ewastes            = RM_Helpers::table('ewastes');
+        $metal_compositions = RM_Helpers::table('metal_compositions');
+        $items              = RM_Helpers::table('metal_composition_items');
 
         // Companies
         $sql1 = "CREATE TABLE IF NOT EXISTS $companies (
@@ -67,7 +70,7 @@ class RM_Install {
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // MetalCompositions (Disposals)
+        // MetalCompositions
         $sql3 = "CREATE TABLE IF NOT EXISTS $metal_compositions (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             metal_composition_date DATE NOT NULL,
@@ -83,7 +86,7 @@ class RM_Install {
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // MetalComposition items (Disposal Items)
+        // MetalComposition items
         $sql4 = "CREATE TABLE IF NOT EXISTS $items (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             metal_composition_id BIGINT UNSIGNED NOT NULL,
@@ -108,21 +111,35 @@ class RM_Install {
         add_option('rm_db_version', RM_VERSION);
     }
 
-    public static function maybe_update() {
+    public static function maybe_update()
+    {
         $installed = get_option('rm_db_version');
-        if ($installed !== RM_VERSION) {
+
+        if (! $installed) {
+            // First-time installation
             self::install_db();
-            update_option('rm_db_version', RM_VERSION);
+        } elseif (version_compare($installed, RM_VERSION, '<')) {
+                                // Upgrade from older version
+            self::install_db(); // dbDelta updates tables safely
+            set_transient('rm_plugin_upgraded', true, 5);
         }
+
+        update_option('rm_db_version', RM_VERSION);
     }
 
-    public static function rewrite_rules() {
-        add_rewrite_rule('^metal_compositions/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]', 'top');
-        add_rewrite_rule('^metal_compositions/([^/]+)/([^/]+)/?$', 'index.php?rm_company_slug=$matches[1]&rm_metal_composition_slug=$matches[2]', 'top');
+    public static function rewrite_rules()
+    {
+        add_rewrite_rule(
+            '^metal_compositions/([^/]+)/?$',
+            'index.php?rm_company_slug=$matches[1]',
+            'top'
+        );
+        add_rewrite_rule(
+            '^metal_compositions/([^/]+)/([^/]+)/?$',
+            'index.php?rm_company_slug=$matches[1]&rm_metal_composition_slug=$matches[2]',
+            'top'
+        );
         add_rewrite_tag('%rm_company_slug%', '([^&]+)');
         add_rewrite_tag('%rm_metal_composition_slug%', '([^&]+)');
     }
 }
-
-add_action('plugins_loaded', ['RM_Install', 'maybe_update']);
-add_action('init', ['RM_Install', 'rewrite_rules']);
