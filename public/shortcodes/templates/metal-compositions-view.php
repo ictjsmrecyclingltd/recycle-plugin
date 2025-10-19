@@ -49,18 +49,18 @@ if ($company_slug && $metal_composition_slug) {
     $creator = $recycle->create_id ? get_user_by('id', $recycle->create_id) : null;
 
     echo '<div class="rm-public">';
-    echo '<h2>Company Info</h2>';
+    echo '<h2>E-waste Completation Report</h2>';
     echo '<p><strong>Name:</strong> ' . esc_html($company->name) . '</p>';
     echo '<p><strong>UniqId:</strong> ' . esc_html($company->uniqid) . '</p>';
     echo '<p><strong>Contact:</strong> ' . esc_html($company->contact_person) . ' (' . esc_html($company->contact_designation) . ')</p>';
     echo '<p><strong>Email:</strong> ' . esc_html($company->contact_email) . '</p>';
     echo '<p><strong>Phone:</strong> ' . esc_html($company->contact_phone) . '</p>';
 
-    echo '<h2>MetalComposition Info</h2>';
-    echo '<p><strong>Date:</strong> ' . esc_html($recycle->metal_composition_date) . '</p>';
-    echo '<p><strong>Created by:</strong> ' . ($creator ? esc_html($creator->display_name) : '-') . '</p>';
+    echo '<h2>E-waste Information</h2>';
+    echo '<p><strong>Date:</strong> ' . esc_html($recycle->metal_composition_date) . '</p>';// formate it as 10-Dec-2025 whtih it metal_composition_date not empty
     echo '<p><strong>E Waste:</strong> ' . esc_html($ewaste ? $ewaste->name : '-') . '</p>';
     echo '<p><strong>Lot Number:</strong> ' . esc_html($ewaste ? $ewaste->lot_number : '-') . '</p>';
+    echo '<p><strong>Weight (Kg):</strong> ' . esc_html($ewaste ? $ewaste->weight_kg : '-') . '</p>';
 
     // Items with pagination
     $per_page = 10;
@@ -69,7 +69,7 @@ if ($company_slug && $metal_composition_slug) {
     $total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $items WHERE metal_composition_id=%d", $recycle->id));
     $rows  = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id DESC LIMIT %d OFFSET %d", $recycle->id, $per_page, $offset));
 
-    echo '<h3>MetalComposition Items</h3>';
+    echo '<h3>Metal Composition Items</h3>';
     echo '<table class="rm-table"><thead><tr><th>Description</th><th>Quantity</th><th>Weight (Kg)</th><th>Remark</th></tr></thead><tbody>';
     if ($rows) {
         foreach ($rows as $it) {
