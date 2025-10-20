@@ -89,7 +89,7 @@ $row = $row ?: (object)[
     'slug' => '',
 ];
 
-echo '<div class="wrap"><h1>' . ($id ? esc_html__('Edit MetalComposition', 'recycle-manager') : esc_html__('Add MetalComposition', 'recycle-manager')) . '</h1>';
+echo '<div class="wrap"><h1>' . ($id ? esc_html__('Edit Metal Composition', 'recycle-manager') : esc_html__('Add Metal Composition', 'recycle-manager')) . '</h1>';
 echo '<form method="post" class="rm-form">';
 wp_nonce_field('rm_metal_composition_save');
 

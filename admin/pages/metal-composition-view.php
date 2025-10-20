@@ -14,7 +14,7 @@ $c = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE id=%d", $r->c
 $m = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $r->ewaste_id));
 $creator = $r->create_id ? get_user_by('id', $r->create_id) : null;
 
-echo '<div class="wrap"><h1>' . esc_html__('MetalComposition Details', 'recycle-manager') . '</h1>';
+echo '<div class="wrap"><h1>' . esc_html__('Metal Composition Details', 'recycle-manager') . '</h1>';
 echo '<div class="row g-4">';
 echo '<div class="col-md-6"><div class="card p-3"><h2>MetalComposition Info</h2>';
 echo '<p><strong>Date:</strong> ' . esc_html($r->metal_composition_date) . '</p>';

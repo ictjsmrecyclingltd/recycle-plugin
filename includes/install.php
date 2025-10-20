@@ -52,7 +52,7 @@ class RM_Install
             PRIMARY KEY (id)
         ) $charset_collate;";
 
-        // EWaste compositions
+        // EWastes
         $sql2 = "CREATE TABLE IF NOT EXISTS $ewastes (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             name VARCHAR(255) NOT NULL,
