@@ -48,7 +48,7 @@ add_action('template_redirect', function() {
 
         // Load the template
         status_header(200);
-        include RM_DIR . 'public/shortcodes/templates/metal-compositions-view.php';
+        include RM_DIR . 'public/view.php';
         exit;
     }
 });
