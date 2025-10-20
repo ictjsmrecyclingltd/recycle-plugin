@@ -2,10 +2,10 @@
 if (! defined('ABSPATH')) { exit; }
 global $wpdb;
 
-$ewastes            = RM_Helpers::table('ewastes');
-$companies          = RM_Helpers::table('companies');
-$metalCompositions  = RM_Helpers::table('metal_compositions');
-$items              = RM_Helpers::table('metal_composition_items');
+$ewastes                = RM_Helpers::table('ewastes');
+$companies              = RM_Helpers::table('companies');
+$metalCompositions      = RM_Helpers::table('metal_compositions');
+$metalCompositionItems  = RM_Helpers::table('metal_composition_items');
 
 $companySlug          = get_query_var('rm_company_slug');
 $metalCompositionSlug = get_query_var('rm_metal_composition_slug');
@@ -18,7 +18,6 @@ function rm_format_date($dateStr)
     $timestamp = strtotime($dateStr);
     return date('d-M-Y', $timestamp);
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -37,7 +36,6 @@ function rm_format_date($dateStr)
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
 </head>
 <body>
 
@@ -84,20 +82,20 @@ if ($companySlug && ! $metalCompositionSlug) {
 }
 
 // -------------------------------------------------------------
-// DETAIL VIEW: /metal_compositions/{company}/{metalComposotion}
+// DETAIL VIEW: /metal_compositions/{company}/{metalComposition}
 // -------------------------------------------------------------
 if ($companySlug && $metalCompositionSlug) {
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $companySlug));
     $metalComposition = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metalCompositions WHERE slug=%s", $metalCompositionSlug));
-    
-    if (! $company || ! $metalComposition || !($metalComposition->company_id == $company->id)) {
+
+    if (! $company || ! $metalComposition || $metalComposition->company_id != $company->id) {
         http_response_code(404);
         echo '<div class="container my-5"><h2 class="text-danger">Not Found</h2></div>';
         exit;
     }
 
     $ewaste  = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $metalComposition->ewaste_id));
-    $metalCompositionItems = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id DESC", $metalComposition->id));
+    $metalCompositionItems = $wpdb->get_results($wpdb->prepare("SELECT * FROM $metalCompositionItems WHERE metal_composition_id=%d ORDER BY id DESC", $metalComposition->id));
 
     $totalWeight = 0;
     if ($metalCompositionItems) {
@@ -148,7 +146,7 @@ if ($companySlug && $metalCompositionSlug) {
                     <h4 class="text-secondary mb-3">E-waste Information</h4>
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="mb-0"><strong>Name:</strong> <?php echo esc_html( $ewaste ? ($ewaste->name ? $ewaste->name : '-') : '-'); ?></p>
+                            <p class="mb-0"><strong>Name:</strong> <?php echo esc_html($ewaste ? ($ewaste->name ?: '-') : '-'); ?></p>
                             <?php if (!empty($metalComposition->metal_composition_date) && $metalComposition->metal_composition_date !== '0000-00-00'): ?>
                                 <p class="mb-0"><strong>Date:</strong> <?php echo esc_html(rm_format_date($metalComposition->metal_composition_date)); ?></p>
                             <?php endif; ?>
@@ -165,33 +163,42 @@ if ($companySlug && $metalCompositionSlug) {
                 <div class="col-md-12">
                     <h5 class="text-secondary mb-3">Metal Composition Items</h5>
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle">
+                        <table class="table table-bordered table-hover align-middle">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="width: 50%">Description</th>
+                                    <th style="width: 5%">SL</th>
+                                    <th style="width: 45%">Description</th>
                                     <th style="width: 15%">Quantity</th>
                                     <th style="width: 20%">Weight (Kg)</th>
                                     <th style="width: 15%">Remark</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if ($metalCompositionItems): foreach ($metalCompositionItems as $metalCompositionItem): ?>
+                                <?php
+                                    $loopIndex = 1;
+                                    if ($metalCompositionItems):
+                                        foreach ($metalCompositionItems as $metalCompositionItem):
+                                ?>
                                     <tr>
+                                        <td><?php echo esc_html($loopIndex); ?></td>
                                         <td><?php echo esc_html($metalCompositionItem->description); ?></td>
                                         <td><?php echo esc_html($metalCompositionItem->quantity); ?></td>
                                         <td><?php echo esc_html(number_format((float)$metalCompositionItem->weight_kg, 2)); ?></td>
                                         <td><?php echo esc_html($metalCompositionItem->remark); ?></td>
                                     </tr>
-                                <?php endforeach; else: ?>
-                                    <tr><td colspan="4" class="text-center text-muted">No items found.</td></tr>
+                                <?php
+                                        $loopIndex++;
+                                        endforeach;
+                                    else:
+                                ?>
+                                    <tr><td colspan="5" class="text-center text-muted">No items found.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                             <?php if ($metalCompositionItems): ?>
                                 <tfoot class="table-light">
                                     <tr>
-                                        <th colspan="2" class="text-end">Total Weight:</th>
-                                        <th><?php echo esc_html(number_format($totalWeight, 2)); ?></th>
-                                        <th></th>
+                                        <th colspan="3" class="text-end">Total Weight:</th>
+                                        <th colspan="2"><?php echo esc_html(number_format($totalWeight, 2)); ?></th>
                                     </tr>
                                 </tfoot>
                             <?php endif; ?>
