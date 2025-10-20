@@ -5,7 +5,7 @@ add_shortcode('recycle_search', function ($atts) {
     global $wpdb;
     $companies          = RM_Helpers::table('companies');
     $ewastes            = RM_Helpers::table('ewastes');
-    $metal_compositions = RM_Helpers::table('metal_compositions');
+    $metalComposition = RM_Helpers::table('metal_compositions');
 
     $uniq     = isset($_GET['uniq']) ? sanitize_text_field($_GET['uniq']) : '';
     $per_page = 10;
@@ -29,14 +29,14 @@ add_shortcode('recycle_search', function ($atts) {
 
             // Total for pagination
             $total = (int) $wpdb->get_var($wpdb->prepare(
-                "SELECT COUNT(*) FROM `$metal_compositions` WHERE company_id=%d",
+                "SELECT COUNT(*) FROM `$metalComposition` WHERE company_id=%d",
                 $company->id
             ));
 
             // Get metal compositions and join with ewastes for name:lot_number
             $rows = $wpdb->get_results($wpdb->prepare(
                 "SELECT mc.*, e.name AS ewaste_name, e.lot_number
-                    FROM `$metal_compositions` mc
+                    FROM `$metalComposition` mc
                     LEFT JOIN `$ewastes` e ON mc.ewaste_id = e.id
                     WHERE mc.company_id=%d
                     ORDER BY mc.metal_composition_date DESC
@@ -49,7 +49,8 @@ add_shortcode('recycle_search', function ($atts) {
                 foreach ($rows as $r) {
                     $display_name = ($r->ewaste_name && $r->lot_number) ? $r->ewaste_name . ' (' . $r->lot_number . ')' : $r->slug;
                     $url          = home_url('/metal_compositions/' . $company->slug . '/' . $r->slug);
-                    echo '<li><a href="' . esc_url($url) . '">' . esc_html($r->metal_composition_date) . ' : ' . esc_html($display_name) . '</a></li>';
+                    $metalCompositionDateStr = strtotime($r->metal_composition_date);
+                    echo '<li><a href="' . esc_url($url) . '">' . esc_html(date('d-M-Y', $metalCompositionDateStr)) . ' : ' . esc_html($display_name) . '</a></li>';
                 }
                 echo '</ul>';
             } else {
