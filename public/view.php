@@ -146,15 +146,23 @@ if ($companySlug && $metalCompositionSlug) {
                     <h4 class="text-secondary mb-3">E-waste Information</h4>
                     <div class="row">
                         <div class="col-md-6">
-                            <p class="mb-0"><strong>Name:</strong> <?php echo esc_html($ewaste ? ($ewaste->name ?: '-') : '-'); ?></p>
                             <?php if (!empty($metalComposition->metal_composition_date) && $metalComposition->metal_composition_date !== '0000-00-00'): ?>
                                 <p class="mb-0"><strong>Date:</strong> <?php echo esc_html(rm_format_date($metalComposition->metal_composition_date)); ?></p>
                             <?php endif; ?>
                         </div>
-                        <div class="col-md-6">
-                            <p class="mb-0"><strong>Weight (Kg):</strong>
-                                <?php echo esc_html($ewaste ? ($ewaste->weight_kg ? number_format((float)$ewaste->weight_kg, 2) : 0) : 0); ?>
-                            </p>
+                        <div class="col-md-12">
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <p class="mb-0"><strong>Name:</strong> <?php echo esc_html($ewaste ? ($ewaste->name ?: '-') : '-'); ?></p>
+                                    <p class="mb-0"><strong>Description:</strong> <?php echo esc_html($ewaste ? ($ewaste->description ?: '-') : '-'); ?></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-0"><strong>Lot number:</strong> <?php echo esc_html($ewaste ? ($ewaste->lot_number ?: '-') : '-'); ?></p>
+                                    <p class="mb-0"><strong>Weight (Kg):</strong>
+                                        <?php echo esc_html($ewaste ? ($ewaste->weight_kg ? number_format((float)$ewaste->weight_kg, 2) : 0) : 0); ?>
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
