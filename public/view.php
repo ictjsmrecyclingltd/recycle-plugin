@@ -19,18 +19,41 @@ function rm_format_date($dateStr)
     return date('d-M-Y', $timestamp);
 }
 
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Metal Compositions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://jsmrecyclingltd.com/wp-content/uploads/2024/09/cropped-logo-3-32x32.png" sizes="32x32" />
+    <link rel="icon" href="https://jsmrecyclingltd.com/wp-content/uploads/2024/09/cropped-logo-3-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="https://jsmrecyclingltd.com/wp-content/uploads/2024/09/cropped-logo-3-180x180.png" />
+    <meta name="msapplication-TileImage" content="https://jsmrecyclingltd.com/wp-content/uploads/2024/09/cropped-logo-3-270x270.png" />
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+</head>
+<body>
+
+<?php
 // -------------------------------------------------------------
 // LIST VIEW: /metal_compositions/{company}
 // -------------------------------------------------------------
 if ($companySlug && ! $metalCompositionSlug) {
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $companySlug));
     if (! $company) {
-        status_header(404);
-        echo 'Not found';
-        return;
+        http_response_code(404);
+        echo '<div class="container my-5"><h2 class="text-danger">Not Found</h2></div>';
+        exit;
     }
 
-    $rows = $wpdb->get_results($wpdb->prepare(
+    $metalCompositions = $wpdb->get_results($wpdb->prepare(
         "SELECT * FROM $metalCompositions WHERE company_id=%d ORDER BY metal_composition_date DESC",
         $company->id
     ));
@@ -39,14 +62,14 @@ if ($companySlug && ! $metalCompositionSlug) {
     <div class="card shadow-sm border-0">
         <div class="card-body">
             <h2 class="mb-4 text-primary">Metal Compositions for <?php echo esc_html($company->name) ?></h2>
-            <?php if ($rows): ?>
+            <?php if ($metalCompositions): ?>
                 <div class="list-group shadow-sm">
-                    <?php foreach ($rows as $r):
-                        $url = home_url('/metal_compositions/' . $company->slug . '/' . $r->slug);
+                    <?php foreach ($metalCompositions as $metalComposition):
+                        $url = home_url('/metal_compositions/' . $company->slug . '/' . $metalComposition->slug);
                     ?>
                     <a href="<?php echo esc_url($url) ?>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold"><?php echo esc_html($r->name ?: '-') ?></span>
-                        <small class="text-muted"><?php echo esc_html(rm_format_date($r->metal_composition_date)) ?></small>
+                        <span class="fw-semibold"><?php echo esc_html($metalComposition->name ?: '-') ?></span>
+                        <small class="text-muted"><?php echo esc_html(rm_format_date($metalComposition->metal_composition_date)) ?></small>
                     </a>
                     <?php endforeach; ?>
                 </div>
@@ -57,34 +80,33 @@ if ($companySlug && ! $metalCompositionSlug) {
     </div>
 </div>
 <?php
-    return;
+    exit;
 }
 
 // -------------------------------------------------------------
-// DETAIL VIEW: /metal_compositions/{company}/{recycle}
+// DETAIL VIEW: /metal_compositions/{company}/{metalComposotion}
 // -------------------------------------------------------------
 if ($companySlug && $metalCompositionSlug) {
     $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM $companies WHERE slug=%s", $companySlug));
-    $recycle = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metalCompositions WHERE slug=%s", $metalCompositionSlug));
-    if (! $company || ! $recycle || $recycle->company_id != $company->id) {
-        status_header(404);
-        echo 'Not found';
-        return;
+    $metalComposition = $wpdb->get_row($wpdb->prepare("SELECT * FROM $metalCompositions WHERE slug=%s", $metalCompositionSlug));
+    
+    if (! $company || ! $metalComposition || !($metalComposition->company_id == $company->id)) {
+        http_response_code(404);
+        echo '<div class="container my-5"><h2 class="text-danger">Not Found</h2></div>';
+        exit;
     }
 
-    $ewaste  = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $recycle->ewaste_id));
-    $creator = $recycle->create_id ? get_user_by('id', $recycle->create_id) : null;
+    $ewaste  = $wpdb->get_row($wpdb->prepare("SELECT * FROM $ewastes WHERE id=%d", $metalComposition->ewaste_id));
+    $metalCompositionItems = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id DESC", $metalComposition->id));
 
-    $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM $items WHERE metal_composition_id=%d ORDER BY id DESC", $recycle->id));
-
-    // Calculate total weight
     $totalWeight = 0;
-    if ($rows) {
-        foreach ($rows as $it) {
-            $totalWeight += floatval($it->weight_kg);
+    if ($metalCompositionItems) {
+        foreach ($metalCompositionItems as $metalCompositionItem) {
+            $totalWeight += floatval($metalCompositionItem->weight_kg);
         }
     }
 ?>
+
 <div class="container rm-public my-4">
     <div class="card shadow-lg border-0">
         <div class="card-body">
@@ -96,15 +118,15 @@ if ($companySlug && $metalCompositionSlug) {
                     <div class="row">
                         <div class="col-md-6">
                             <?php if (!empty($company->name)): ?>
-                                <p><strong>Name:</strong> <?php echo esc_html($company->name); ?></p>
+                                <p class="mb-0"><strong>Name:</strong> <?php echo esc_html($company->name); ?></p>
                             <?php endif; ?>
                             <?php if (!empty($company->uniqid)): ?>
-                                <p><strong>Uniq ID:</strong> <?php echo esc_html($company->uniqid); ?></p>
+                                <p class="mb-0"><strong>Uniq ID:</strong> <?php echo esc_html($company->uniqid); ?></p>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
                             <?php if (!empty($company->contact_person) || !empty($company->contact_designation)): ?>
-                                <p>
+                                <p class="mb-0">
                                     <strong>Contact:</strong>
                                     <?php if (!empty($company->contact_person)) echo esc_html($company->contact_person); ?>
                                     <?php if (!empty($company->contact_person) && !empty($company->contact_designation)) echo ' (' . esc_html($company->contact_designation) . ')'; ?>
@@ -112,10 +134,10 @@ if ($companySlug && $metalCompositionSlug) {
                                 </p>
                             <?php endif; ?>
                             <?php if (!empty($company->contact_email)): ?>
-                                <p><strong>Email:</strong> <?php echo esc_html($company->contact_email); ?></p>
+                                <p class="mb-0"><strong>Email:</strong> <?php echo esc_html($company->contact_email); ?></p>
                             <?php endif; ?>
                             <?php if (!empty($company->contact_phone)): ?>
-                                <p><strong>Phone:</strong> <?php echo esc_html($company->contact_phone); ?></p>
+                                <p class="mb-0"><strong>Phone:</strong> <?php echo esc_html($company->contact_phone); ?></p>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -123,16 +145,16 @@ if ($companySlug && $metalCompositionSlug) {
 
                 <!-- E-waste Info -->
                 <div class="col-md-12">
-                    <h4 class="text-primary mb-3">E-waste Information</h4>
+                    <h4 class="text-secondary mb-3">E-waste Information</h4>
                     <div class="row">
                         <div class="col-md-6">
-                            <?php if (!empty($recycle->metal_composition_date) && $recycle->metal_composition_date !== '0000-00-00'): ?>
-                                <p><strong>Date:</strong> <?php echo esc_html(rm_format_date($recycle->metal_composition_date)); ?></p>
+                            <p class="mb-0"><strong>Name:</strong> <?php echo esc_html( $ewaste ? ($ewaste->name ? $ewaste->name : '-') : '-'); ?></p>
+                            <?php if (!empty($metalComposition->metal_composition_date) && $metalComposition->metal_composition_date !== '0000-00-00'): ?>
+                                <p class="mb-0"><strong>Date:</strong> <?php echo esc_html(rm_format_date($metalComposition->metal_composition_date)); ?></p>
                             <?php endif; ?>
-                            <p><strong>Name:</strong> <?php echo esc_html($recycle->name ?: '-'); ?></p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Weight (Kg):</strong>
+                            <p class="mb-0"><strong>Weight (Kg):</strong>
                                 <?php echo esc_html($ewaste ? ($ewaste->weight_kg ? number_format((float)$ewaste->weight_kg, 2) : 0) : 0); ?>
                             </p>
                         </div>
@@ -153,25 +175,25 @@ if ($companySlug && $metalCompositionSlug) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php if ($rows): foreach ($rows as $it): ?>
+                                <?php if ($metalCompositionItems): foreach ($metalCompositionItems as $metalCompositionItem): ?>
                                     <tr>
-                                        <td><?php echo esc_html($it->description); ?></td>
-                                        <td><?php echo esc_html($it->quantity); ?></td>
-                                        <td><?php echo esc_html(number_format((float)$it->weight_kg, 2)); ?></td>
-                                        <td><?php echo esc_html($it->remark); ?></td>
+                                        <td><?php echo esc_html($metalCompositionItem->description); ?></td>
+                                        <td><?php echo esc_html($metalCompositionItem->quantity); ?></td>
+                                        <td><?php echo esc_html(number_format((float)$metalCompositionItem->weight_kg, 2)); ?></td>
+                                        <td><?php echo esc_html($metalCompositionItem->remark); ?></td>
                                     </tr>
                                 <?php endforeach; else: ?>
                                     <tr><td colspan="4" class="text-center text-muted">No items found.</td></tr>
                                 <?php endif; ?>
                             </tbody>
-                            <?php if ($rows): ?>
-                            <tfoot class="table-light">
-                                <tr>
-                                    <th colspan="2" class="text-end">Total Weight:</th>
-                                    <th><?php echo esc_html(number_format($totalWeight, 2)); ?></th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
+                            <?php if ($metalCompositionItems): ?>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <th colspan="2" class="text-end">Total Weight:</th>
+                                        <th><?php echo esc_html(number_format($totalWeight, 2)); ?></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
                             <?php endif; ?>
                         </table>
                     </div>
@@ -181,9 +203,17 @@ if ($companySlug && $metalCompositionSlug) {
         </div>
     </div>
 </div>
+
 <?php
-    return;
+    exit;
 }
 
-status_header(404);
-echo 'Not found';
+// Default 404
+http_response_code(404);
+?>
+<div class="container my-5">
+    <h2 class="text-danger">Not Found</h2>
+</div>
+
+</body>
+</html>
