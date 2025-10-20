@@ -7,8 +7,8 @@ $companies          = RM_Helpers::table('companies');
 $metalCompositions  = RM_Helpers::table('metal_compositions');
 $items              = RM_Helpers::table('metal_composition_items');
 
-$companySlug           = get_query_var('rm_company_slug');
-$metalCompositionSlug  = get_query_var('rm_metal_composition_slug');
+$companySlug          = get_query_var('rm_company_slug');
+$metalCompositionSlug = get_query_var('rm_metal_composition_slug');
 
 function rm_format_date($dateStr)
 {
@@ -89,18 +89,34 @@ if ($companySlug && $metalCompositionSlug) {
     <div class="card shadow-lg border-0">
         <div class="card-body">
             <div class="row g-4">
+
                 <!-- Company Info -->
                 <div class="col-md-12">
                     <h2 class="text-dark mb-3">E-waste Completion Report</h2>
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Name:</strong> <?php echo esc_html($company->name) ?></p>
-                            <p><strong>Uniq ID:</strong> <?php echo esc_html($company->uniqid) ?></p>
-                            <p><strong>Contact:</strong> <?php echo esc_html($company->contact_person) ?> (<?php echo esc_html($company->contact_designation) ?>)</p>
+                            <?php if (!empty($company->name)): ?>
+                                <p><strong>Name:</strong> <?php echo esc_html($company->name); ?></p>
+                            <?php endif; ?>
+                            <?php if (!empty($company->uniqid)): ?>
+                                <p><strong>Uniq ID:</strong> <?php echo esc_html($company->uniqid); ?></p>
+                            <?php endif; ?>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Email:</strong> <?php echo esc_html($company->contact_email) ?></p>
-                            <p><strong>Phone:</strong> <?php echo esc_html($company->contact_phone) ?></p>
+                            <?php if (!empty($company->contact_person) || !empty($company->contact_designation)): ?>
+                                <p>
+                                    <strong>Contact:</strong>
+                                    <?php if (!empty($company->contact_person)) echo esc_html($company->contact_person); ?>
+                                    <?php if (!empty($company->contact_person) && !empty($company->contact_designation)) echo ' (' . esc_html($company->contact_designation) . ')'; ?>
+                                    <?php if (empty($company->contact_person) && !empty($company->contact_designation)) echo esc_html($company->contact_designation); ?>
+                                </p>
+                            <?php endif; ?>
+                            <?php if (!empty($company->contact_email)): ?>
+                                <p><strong>Email:</strong> <?php echo esc_html($company->contact_email); ?></p>
+                            <?php endif; ?>
+                            <?php if (!empty($company->contact_phone)): ?>
+                                <p><strong>Phone:</strong> <?php echo esc_html($company->contact_phone); ?></p>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -110,11 +126,15 @@ if ($companySlug && $metalCompositionSlug) {
                     <h4 class="text-primary mb-3">E-waste Information</h4>
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Date:</strong> <?php echo esc_html(rm_format_date($recycle->metal_composition_date)) ?></p>
-                            <p><strong>Name:</strong> <?php echo esc_html($recycle->name ?: '-') ?></p>
+                            <?php if (!empty($recycle->metal_composition_date) && $recycle->metal_composition_date !== '0000-00-00'): ?>
+                                <p><strong>Date:</strong> <?php echo esc_html(rm_format_date($recycle->metal_composition_date)); ?></p>
+                            <?php endif; ?>
+                            <p><strong>Name:</strong> <?php echo esc_html($recycle->name ?: '-'); ?></p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Weight (Kg):</strong> <?php echo esc_html($ewaste ? ($ewaste->weight_kg ? number_format((float)$ewaste->weight_kg, 2): 0) : 0) ?></p>
+                            <p><strong>Weight (Kg):</strong>
+                                <?php echo esc_html($ewaste ? ($ewaste->weight_kg ? number_format((float)$ewaste->weight_kg, 2) : 0) : 0); ?>
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -135,10 +155,10 @@ if ($companySlug && $metalCompositionSlug) {
                             <tbody>
                                 <?php if ($rows): foreach ($rows as $it): ?>
                                     <tr>
-                                        <td><?php echo esc_html($it->description) ?></td>
-                                        <td><?php echo esc_html($it->quantity) ?></td>
-                                        <td><?php echo esc_html(number_format((float)$it->weight_kg, 2)) ?></td>
-                                        <td><?php echo esc_html($it->remark) ?></td>
+                                        <td><?php echo esc_html($it->description); ?></td>
+                                        <td><?php echo esc_html($it->quantity); ?></td>
+                                        <td><?php echo esc_html(number_format((float)$it->weight_kg, 2)); ?></td>
+                                        <td><?php echo esc_html($it->remark); ?></td>
                                     </tr>
                                 <?php endforeach; else: ?>
                                     <tr><td colspan="4" class="text-center text-muted">No items found.</td></tr>
@@ -148,15 +168,15 @@ if ($companySlug && $metalCompositionSlug) {
                             <tfoot class="table-light">
                                 <tr>
                                     <th colspan="2" class="text-end">Total Weight:</th>
-                                    <th><?php echo esc_html(number_format($totalWeight, 2)) ?></th>
+                                    <th><?php echo esc_html(number_format($totalWeight, 2)); ?></th>
                                     <th></th>
                                 </tr>
                             </tfoot>
                             <?php endif; ?>
                         </table>
                     </div>
-
                 </div>
+
             </div>
         </div>
     </div>
