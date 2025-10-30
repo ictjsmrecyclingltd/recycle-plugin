@@ -112,8 +112,10 @@ if ($companySlug && $metalCompositionSlug) {
 
                 <!-- Company Info -->
                 <div class="col-md-12">
-                    <h2 class="text-dark mb-3">E-waste Completion Report</h2>
+                    <img src="https://jsmrecyclingltd.com/wp-content/uploads/2025/10/c2ff4672-2896-4aff-87a2-3883d4597469.jpg" class="img-fluid">
+                    <h2 class="text-dark mb-3 text-dark mb-3 text-center">E-waste Completion Report</h2>
                     <div class="row">
+                        
                         <div class="col-md-6">
                             <?php if (!empty($company->name)): ?>
                                 <p class="mb-0"><strong>Name:</strong> <?php echo esc_html($company->name); ?></p>
