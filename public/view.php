@@ -104,15 +104,22 @@ if ($companySlug && $metalCompositionSlug) {
         }
     }
 ?>
+<style>
+.ewaste-report img.logo{
+    width: 90%;
+}
+</style>
 
-<div class="container rm-public my-4">
+<div class="container rm-public my-4 ewaste-report">
     <div class="card shadow-lg border-0">
         <div class="card-body">
             <div class="row g-4">
 
                 <!-- Company Info -->
                 <div class="col-md-12">
-                    <img src="https://jsmrecyclingltd.com/wp-content/uploads/2025/10/c2ff4672-2896-4aff-87a2-3883d4597469.jpg" class="img-fluid">
+                    <div class="d-flex justify-content-center">
+                        <img src="https://jsmrecyclingltd.com/wp-content/uploads/2025/10/c2ff4672-2896-4aff-87a2-3883d4597469.jpg" class="img-fluid logo" >
+                    </div>
                     <h2 class="text-dark mb-3 text-dark mb-3 text-center">E-waste Completion Report</h2>
                     <div class="row">
                         
