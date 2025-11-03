@@ -106,7 +106,7 @@ if ($companySlug && $metalCompositionSlug) {
 ?>
 <style>
 .ewaste-report img.logo{
-    width: 90%;
+    width: 50%;
 }
 </style>
 
