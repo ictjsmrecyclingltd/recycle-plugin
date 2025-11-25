@@ -1,54 +1,107 @@
 <?php
-if (!defined('ABSPATH')) { exit; }
+if (!defined('ABSPATH')) exit;
 
-// 1️⃣ Register custom query vars so get_query_var() works
-add_filter('query_vars', function($vars){
+/**
+ * ----------------------------
+ * 1. Register Query Vars
+ * ----------------------------
+ */
+add_filter('query_vars', function($vars) {
     $vars[] = 'rm_company_slug';
     $vars[] = 'rm_metal_composition_slug';
     return $vars;
 });
 
-// 2️⃣ Redirect to template if both slugs exist
+
+/**
+ * ----------------------------
+ * 2. Register Rewrite Tags
+ * ----------------------------
+ */
+add_action('init', function() {
+    add_rewrite_tag('%rm_company_slug%', '([^&]+)');
+    add_rewrite_tag('%rm_metal_composition_slug%', '([^&]+)');
+});
+
+
+/**
+ * ----------------------------
+ * 3. Register Rewrite Rule
+ * ----------------------------
+ * Matches ONLY:
+ * /metal_compositions/{company}/{metal}
+ */
+add_action('init', function() {
+
+    add_rewrite_rule(
+        '^metal_compositions/([^/]+)/([^/]+)/?$',
+        'index.php?rm_company_slug=$matches[1]&rm_metal_composition_slug=$matches[2]',
+        'top'
+    );
+
+});
+
+
+/**
+ * ----------------------------
+ * 4. Template Redirect
+ * ----------------------------
+ * Only runs when BOTH slugs exist.
+ */
 add_action('template_redirect', function() {
 
     $company_slug = get_query_var('rm_company_slug');
-    $metal_composition_slug = get_query_var('rm_metal_composition_slug');
+    $metal_slug   = get_query_var('rm_metal_composition_slug');
 
-    if ($company_slug && $metal_composition_slug) { 
+    // If not matched → allow WordPress default behavior
+    if (!$company_slug || !$metal_slug) return;
 
-        global $wpdb;
+    global $wpdb;
 
-        $companies = RM_Helpers::table('companies');
-        $metal_compositions = RM_Helpers::table('metal_compositions');
+    $companies = RM_Helpers::table('companies');
+    $metals = RM_Helpers::table('metal_compositions');
 
-        // Verify company exists
-        $company = $wpdb->get_row($wpdb->prepare("SELECT * FROM `$companies` WHERE slug=%s", $company_slug));
-        if (!$company) {
-            // Company not found, show 404
-            global $wp_query;
-            $wp_query->set_404();
-            status_header(404);
-            get_template_part(404);
-            exit;
-        }
 
-        // Verify metal composition exists
-        $metal = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM `$metal_compositions` WHERE slug=%s AND company_id=%d",
-            $metal_composition_slug, $company->id
-        ));
-        if (!$metal) {
-            // Metal composition not found, show 404
-            global $wp_query;
-            $wp_query->set_404();
-            status_header(404);
-            get_template_part(404);
-            exit;
-        }
+    /**
+     * Validate company
+     */
+    $company = $wpdb->get_row($wpdb->prepare(
+        "SELECT * FROM `$companies` WHERE slug = %s",
+        $company_slug
+    ));
 
-        // Load the template
-        status_header(200);
-        include RM_DIR . 'public/view.php';
+    if (!$company) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header(404);
+        get_template_part('404');
         exit;
     }
+
+
+    /**
+     * Validate metal composition belongs to this company
+     */
+    $metal = $wpdb->get_row($wpdb->prepare(
+        "SELECT * FROM `$metals` 
+         WHERE slug = %s AND company_id = %d",
+        $metal_slug,
+        $company->id
+    ));
+
+    if (!$metal) {
+        global $wp_query;
+        $wp_query->set_404();
+        status_header(404);
+        get_template_part('404');
+        exit;
+    }
+
+
+    /**
+     * Load your template
+     */
+    status_header(200);
+    include RM_PATH . 'public/view.php';
+    exit;
 });

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Recycle Manager
  * Description: Manage Companies, E Wastes, Metal Compositions and MetalComposition Items with searchable public pages and paginated admin CRUD. Includes install/uninstall/update routines.
- * Version: 1.3.5
+ * Version: 1.3.6
  * Author: Tahmid Farzan
  * Author URI: https://tahmidfarzan.gitlab.io/
  * Requires at least: 5.0
@@ -60,3 +60,23 @@ add_action('admin_notices', function() {
         delete_transient('rm_plugin_upgraded');
     }
 });
+
+register_activation_hook(__FILE__, function() {
+
+    // Register rewrite tags + rules again
+    add_rewrite_tag('%rm_company_slug%', '([^&]+)');
+    add_rewrite_tag('%rm_metal_composition_slug%', '([^&]+)');
+
+    add_rewrite_rule(
+        '^metal_compositions/([^/]+)/([^/]+)/?$',
+        'index.php?rm_company_slug=$matches[1]&rm_metal_composition_slug=$matches[2]',
+        'top'
+    );
+
+    flush_rewrite_rules();
+});
+
+register_deactivation_hook(__FILE__, function() {
+    flush_rewrite_rules();
+});
+
